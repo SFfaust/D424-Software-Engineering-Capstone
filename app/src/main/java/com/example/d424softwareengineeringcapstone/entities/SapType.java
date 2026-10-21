@@ -1,4 +1,7 @@
 package com.example.d424softwareengineeringcapstone.entities;
 
-public class oil {
+
+public enum SapType {
+    KOH,
+    NaOH
 }
