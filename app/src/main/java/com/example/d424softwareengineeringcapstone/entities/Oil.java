@@ -24,6 +24,9 @@ public class Oil {
     private double lyeKoh;
     private double lyeNaoh;
 
+    public Oil() {
+    }
+
     public Oil(String name,
                double sapValueKoh,
                double sapValueNaoh,

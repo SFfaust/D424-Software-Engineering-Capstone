@@ -16,6 +16,9 @@ public class Recipe {
     private double superfatValue;
     private String oilTypes;
 
+    public Recipe() {
+    }
+
     public Recipe(String name, SapType sapType, double oilAmountTotal, double superfatValue, String oilTypes) {
         this.name = name;
         this.sapType = sapType;

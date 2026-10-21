@@ -2,12 +2,14 @@ package com.example.d424softwareengineeringcapstone.entities;
 
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
 
 @Entity(
         tableName = "recipe_oils",
         primaryKeys = {"recipeId", "oilId"},
+        indices = {@Index("oilId")},
         foreignKeys = {
                 @ForeignKey(
                         entity = Recipe.class,
@@ -28,6 +30,9 @@ public class RecipeOil {
     private int recipeId;
     private int oilId;
     private double percentage;
+
+    public RecipeOil() {
+    }
 
     public RecipeOil(int recipeId, int oilId, double percentage) {
         this.recipeId = recipeId;

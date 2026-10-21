@@ -24,6 +24,9 @@ public class RecipeView {
     private double ins;
     private double lye;
 
+    public RecipeView() {
+    }
+
     public RecipeView(String name,
                       double oilAmountTotal,
                       String oilTypes,

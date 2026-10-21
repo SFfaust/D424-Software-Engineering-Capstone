@@ -1,10 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".ui.activity_oil_edit">
+    android:layout_height="match_parent">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Oil Editor"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <EditText android:id="@+id/edtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Name" />
+
+        <EditText android:id="@+id/edtSapKoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="SAP KOH" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtSapNaoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="SAP NaOH" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtIodine" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Iodine Value" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtIns" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="INS" android:inputType="numberDecimal" />
+
+        <EditText android:id="@+id/edtLauric" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lauric %" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtMyristic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Myristic %" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtPalmitic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Palmitic %" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtStearic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Stearic %" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtRicinoleic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Ricinoleic %" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtOleic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Oleic %" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtLinoleic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Linoleic %" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtLinolenic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Linolenic %" android:inputType="numberDecimal" />
+
+        <EditText android:id="@+id/edtLyeKoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lye KOH" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtLyeNaoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lye NaOH" android:inputType="numberDecimal" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnSave"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Save" />
+
+            <Button
+                android:id="@+id/btnCancel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Cancel" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

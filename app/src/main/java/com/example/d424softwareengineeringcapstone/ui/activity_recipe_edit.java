@@ -1,26 +1,249 @@
 package com.example.d424softwareengineeringcapstone.ui;
 
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.d424softwareengineeringcapstone.R;
+import com.example.d424softwareengineeringcapstone.database.Repository;
+import com.example.d424softwareengineeringcapstone.entities.Oil;
+import com.example.d424softwareengineeringcapstone.entities.Recipe;
+import com.example.d424softwareengineeringcapstone.entities.RecipeOil;
+import com.example.d424softwareengineeringcapstone.entities.RecipeView;
+import com.example.d424softwareengineeringcapstone.entities.SapType;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class activity_recipe_edit extends AppCompatActivity {
+
+    private Repository repository;
+    private int recipeId = -1;
+
+    private EditText edtName, edtTotalOil, edtSuperfat;
+    private Spinner spnSapType;
+    private LinearLayout containerOils;
+    private TextView txtResults;
+
+    private final List<Oil> allOils = new ArrayList<>();
+    private final List<String> oilNames = new ArrayList<>();
+
+    private RecipeView lastView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_recipe_edit);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        repository = Repository.getInstance(getApplication());
+
+        allOils.addAll(repository.getAllOils());
+        for (Oil o : allOils) oilNames.add(o.getName());
+
+        edtName = findViewById(R.id.edtName);
+        edtTotalOil = findViewById(R.id.edtTotalOil);
+        edtSuperfat = findViewById(R.id.edtSuperfat);
+        spnSapType = findViewById(R.id.spnSapType);
+        containerOils = findViewById(R.id.containerOils);
+        txtResults = findViewById(R.id.txtResults);
+
+        ArrayAdapter<String> sapAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
+                new String[]{"NaOH", "KOH"});
+        sapAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spnSapType.setAdapter(sapAdapter);
+
+        findViewById(R.id.btnAddOil).setOnClickListener(v -> addOilRow(null, 0));
+        findViewById(R.id.btnCalculate).setOnClickListener(v -> calculate());
+        findViewById(R.id.btnSave).setOnClickListener(v -> save());
+        findViewById(R.id.btnCancel).setOnClickListener(v -> finish());
+
+        recipeId = getIntent().getIntExtra("recipeId", -1);
+        if (recipeId != -1) {
+            loadRecipe();
+        } else {
+            addOilRow(null, 0);
+        }
     }
+
+    private void loadRecipe() {
+        Recipe recipe = repository.getRecipeById(recipeId);
+        if (recipe == null) return;
+        edtName.setText(recipe.getName());
+        spnSapType.setSelection(recipe.getSapType() == SapType.KOH ? 1 : 0);
+        edtTotalOil.setText(String.valueOf(recipe.getOilAmountTotal()));
+        edtSuperfat.setText(String.valueOf(recipe.getSuperfatValue()));
+
+        List<RecipeOil> links = repository.getRecipeOilsByRecipeId(recipeId);
+        for (RecipeOil link : links) {
+            Oil oil = repository.getOilById(link.getOilId());
+            addOilRow(oil, link.getPercentage());
+        }
+        if (links.isEmpty()) addOilRow(null, 0);
+    }
+
+    private int indexOfOil(Oil selected) {
+        if (selected == null) return -1;
+        for (int i = 0; i < allOils.size(); i++) {
+            if (allOils.get(i).getId() == selected.getId()) return i;
+        }
+        return -1;
+    }
+
+
+    private void addOilRow(Oil selected, double pct) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        row.setLayoutParams(rowParams);
+
+        Spinner sp = new Spinner(this);
+        ArrayAdapter<String> ad = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, oilNames);
+        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        sp.setAdapter(ad);
+        if (selected != null) {
+            int idx = indexOfOil(selected);
+            if (idx >= 0) sp.setSelection(idx);
+        }
+        LinearLayout.LayoutParams spParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2f);
+        sp.setLayoutParams(spParams);
+
+        EditText et = new EditText(this);
+        et.setHint("Percent");
+        et.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        if (pct > 0) et.setText(String.valueOf(pct));
+        LinearLayout.LayoutParams etParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        et.setLayoutParams(etParams);
+
+        Button btnRemove = new Button(this);
+        btnRemove.setText("X");
+        btnRemove.setOnClickListener(v -> containerOils.removeView(row));
+        LinearLayout.LayoutParams btnParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        btnRemove.setLayoutParams(btnParams);
+
+        row.addView(sp);
+        row.addView(et);
+        row.addView(btnRemove);
+        containerOils.addView(row);
+    }
+    private double parseDouble(String s) {
+        if (TextUtils.isEmpty(s)) return 0.0;
+        try {
+            return Double.parseDouble(s);
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
+    }
+
+    private SapType getSapType() {
+        return spnSapType.getSelectedItemPosition() == 1 ? SapType.KOH : SapType.NaOH;
+    }
+
+    private List<RecipeOil> collectLinks() {
+        List<RecipeOil> links = new ArrayList<>();
+        for (int i = 0; i < containerOils.getChildCount(); i++) {
+            View row = containerOils.getChildAt(i);
+            if (!(row instanceof LinearLayout)) continue;
+            LinearLayout r = (LinearLayout) row;
+            Spinner sp = (Spinner) r.getChildAt(0);
+            EditText et = (EditText) r.getChildAt(1);
+            int idx = sp.getSelectedItemPosition();
+            if (idx < 0 || idx >= allOils.size()) continue;
+            Oil oil = allOils.get(idx);
+            double pct = parseDouble(et.getText().toString());
+            if (pct <= 0) continue;
+            links.add(new RecipeOil(0, oil.getId(), pct));
+        }
+        return links;
+    }
+
+    private double sumPercentages(List<RecipeOil> links) {
+        double sum = 0;
+        for (RecipeOil l : links) sum += l.getPercentage();
+        return sum;
+    }
+
+    private void calculate() {
+        String name = edtName.getText().toString().trim();
+        if (name.isEmpty()) name = "Recipe";
+        double totalOil = parseDouble(edtTotalOil.getText().toString());
+        double superfat = parseDouble(edtSuperfat.getText().toString());
+        SapType sapType = getSapType();
+        List<RecipeOil> links = collectLinks();
+        if (links.isEmpty()) {
+            Toast.makeText(this, "Add at least one oil", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        double sum = sumPercentages(links);
+        if (sum < 99.9 || sum > 100.1) {
+            Toast.makeText(this, "Percentages must sum to 100 (currently " + sum + ")", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Recipe recipe = new Recipe(name, sapType, totalOil, superfat, "");
+        RecipeView view = repository.calculateRecipeView(recipe, links);
+        lastView = view;
+        double water = totalOil * 0.38;
+        StringBuilder sb = new StringBuilder();
+        sb.append("Lye (").append(sapType).append("): ").append(String.format("%.2f g", view.getLye())).append("\n");
+        sb.append("Water (38%): ").append(String.format("%.2f g", water)).append("\n");
+        sb.append("Total Oil: ").append(String.format("%.2f g", totalOil)).append("\n");
+        sb.append("Hardness: ").append(String.format("%.1f", view.getHardness())).append("\n");
+        sb.append("Cleansing: ").append(String.format("%.1f", view.getCleansing())).append("\n");
+        sb.append("Bubbly Lather: ").append(String.format("%.1f", view.getBubblyLather())).append("\n");
+        sb.append("Creamy Lather: ").append(String.format("%.1f", view.getCreamyLather())).append("\n");
+        sb.append("Conditioning: ").append(String.format("%.1f", view.getConditioning())).append("\n");
+        sb.append("Iodine: ").append(String.format("%.1f", view.getIodine())).append("\n");
+        sb.append("INS: ").append(String.format("%.1f", view.getIns())).append("\n");
+        txtResults.setText(sb.toString());
+    }
+
+    private void save() {
+        String name = edtName.getText().toString().trim();
+        if (name.isEmpty()) {
+            Toast.makeText(this, "Name required", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        double totalOil = parseDouble(edtTotalOil.getText().toString());
+        double superfat = parseDouble(edtSuperfat.getText().toString());
+        SapType sapType = getSapType();
+        List<RecipeOil> links = collectLinks();
+        if (links.isEmpty()) {
+            Toast.makeText(this, "Add at least one oil", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        double sum = sumPercentages(links);
+        if (sum < 99.9 || sum > 100.1) {
+            Toast.makeText(this, "Percentages must sum to 100", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        for (RecipeOil l : links) l.setRecipeId(recipeId == -1 ? 0 : recipeId);
+
+        Recipe recipe = new Recipe(name, sapType, totalOil, superfat, "");
+        if (recipeId == -1) {
+            recipeId = (int) repository.insertRecipeWithOils(recipe, links);
+            recipe.setId(recipeId);
+        } else {
+            recipe.setId(recipeId);
+            repository.updateRecipe(recipe);
+            repository.deleteRecipeOilsByRecipeId(recipeId);
+            for (RecipeOil l : links) l.setRecipeId(recipeId);
+            repository.insertRecipeOils(links);
+        }
+        repository.deleteRecipeViewsByName(name);
+        RecipeView view = repository.calculateRecipeView(recipe, links);
+        repository.insertRecipeView(view);
+
+        Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+        finish();
+    }
+
 }
