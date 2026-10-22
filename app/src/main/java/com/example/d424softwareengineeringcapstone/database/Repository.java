@@ -42,12 +42,12 @@ public class Repository {
         if (!oilDao.getAllOils().isEmpty()) {
             return;
         }
-        oilDao.insert(new Oil("Coconut Oil (76 deg)", 0.190, 0.267, 10, 258, 48, 19, 9, 3, 0, 7, 2, 0, 0.190, 0.267));
-        oilDao.insert(new Oil("Olive Oil", 0.134, 0.188, 85, 109, 0, 0, 14, 3, 0, 71, 10, 1, 0.134, 0.188));
-        oilDao.insert(new Oil("Palm Oil", 0.141, 0.198, 54, 145, 0, 1, 44, 5, 0, 39, 10, 0, 0.141, 0.198));
-        oilDao.insert(new Oil("Castor Oil", 0.128, 0.180, 86, 95, 0, 0, 1, 1, 89, 4, 4, 0, 0.128, 0.180));
-        oilDao.insert(new Oil("Shea Butter", 0.128, 0.180, 59, 116, 0, 0, 4, 37, 0, 48, 6, 0, 0.128, 0.180));
-        oilDao.insert(new Oil("Sweet Almond Oil", 0.139, 0.195, 99, 97, 0, 0, 7, 2, 0, 69, 21, 0, 0.139, 0.195));
+        oilDao.insert(new Oil("Coconut Oil (76 deg)", 0.190, 0.267, 10, 258, 48, 19, 9, 3, 0, 7, 2, 0));
+        oilDao.insert(new Oil("Olive Oil", 0.134, 0.188, 85, 109, 0, 0, 14, 3, 0, 71, 10, 1));
+        oilDao.insert(new Oil("Palm Oil", 0.141, 0.198, 54, 145, 0, 1, 44, 5, 0, 39, 10, 0));
+        oilDao.insert(new Oil("Castor Oil", 0.128, 0.180, 86, 95, 0, 0, 1, 1, 89, 4, 4, 0));
+        oilDao.insert(new Oil("Shea Butter", 0.128, 0.180, 59, 116, 0, 0, 4, 37, 0, 48, 6, 0));
+        oilDao.insert(new Oil("Sweet Almond Oil", 0.139, 0.195, 99, 97, 0, 0, 7, 2, 0, 69, 21, 0));
     }
 
     public static Repository getInstance(Application application) {

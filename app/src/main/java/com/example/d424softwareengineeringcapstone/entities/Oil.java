@@ -9,8 +9,8 @@ public class Oil {
     private int id;
 
     private String name;
-    private double sapValueKoh;
-    private double sapValueNaoh;
+    private double lyeKoh;
+    private double lyeNaoh;
     private double iodineValue;
     private double ins;
     private double lauric;
@@ -21,15 +21,13 @@ public class Oil {
     private double oleic;
     private double linoleic;
     private double linolenic;
-    private double lyeKoh;
-    private double lyeNaoh;
 
     public Oil() {
     }
 
     public Oil(String name,
-               double sapValueKoh,
-               double sapValueNaoh,
+               double lyeKoh,
+               double lyeNaoh,
                double iodineValue,
                double ins,
                double lauric,
@@ -39,12 +37,10 @@ public class Oil {
                double ricinoleic,
                double oleic,
                double linoleic,
-               double linolenic,
-               double lyeKoh,
-               double lyeNaoh) {
+               double linolenic) {
         this.name = name;
-        this.sapValueKoh = sapValueKoh;
-        this.sapValueNaoh = sapValueNaoh;
+        this.lyeKoh = lyeKoh;
+        this.lyeNaoh = lyeNaoh;
         this.iodineValue = iodineValue;
         this.ins = ins;
         this.lauric = lauric;
@@ -55,8 +51,6 @@ public class Oil {
         this.oleic = oleic;
         this.linoleic = linoleic;
         this.linolenic = linolenic;
-        this.lyeKoh = lyeKoh;
-        this.lyeNaoh = lyeNaoh;
     }
 
     public int getId() {
@@ -73,22 +67,6 @@ public class Oil {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public double getSapValueKoh() {
-        return sapValueKoh;
-    }
-
-    public void setSapValueKoh(double sapValueKoh) {
-        this.sapValueKoh = sapValueKoh;
-    }
-
-    public double getSapValueNaoh() {
-        return sapValueNaoh;
-    }
-
-    public void setSapValueNaoh(double sapValueNaoh) {
-        this.sapValueNaoh = sapValueNaoh;
     }
 
     public double getIodineValue() {

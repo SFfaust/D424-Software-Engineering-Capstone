@@ -20,8 +20,8 @@
 
         <EditText android:id="@+id/edtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Name" />
 
-        <EditText android:id="@+id/edtSapKoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="SAP KOH" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtSapNaoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="SAP NaOH" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtLyeKoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lye KOH" android:inputType="numberDecimal" />
+        <EditText android:id="@+id/edtLyeNaoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lye NaOH" android:inputType="numberDecimal" />
         <EditText android:id="@+id/edtIodine" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Iodine Value" android:inputType="numberDecimal" />
         <EditText android:id="@+id/edtIns" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="INS" android:inputType="numberDecimal" />
 
@@ -34,8 +34,7 @@
         <EditText android:id="@+id/edtLinoleic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Linoleic %" android:inputType="numberDecimal" />
         <EditText android:id="@+id/edtLinolenic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Linolenic %" android:inputType="numberDecimal" />
 
-        <EditText android:id="@+id/edtLyeKoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lye KOH" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtLyeNaoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lye NaOH" android:inputType="numberDecimal" />
+
 
         <LinearLayout
             android:layout_width="match_parent"
