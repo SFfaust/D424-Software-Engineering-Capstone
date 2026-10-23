@@ -14,6 +14,7 @@ import com.example.d424softwareengineeringcapstone.entities.User;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.regex.Pattern;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -22,6 +23,9 @@ public class LoginActivity extends AppCompatActivity {
     private Button btnSubmit;
     private boolean isLoginMode = true;
     private Repository repository;
+
+    private static final Pattern USERNAME_PATTERN = Pattern.compile("^[A-Za-z0-9_]{3,20}$");
+    private static final int PASSWORD_MIN_LENGTH = 6;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,11 +58,11 @@ public class LoginActivity extends AppCompatActivity {
         if (isLoginMode) {
             btnSubmit.setText("Login");
             edtConfirmPassword.setVisibility(View.GONE);
-            txtSwitchMode.setText("Don't have an account? Register");
+            txtSwitchMode.setText("Register");
         } else {
             btnSubmit.setText("Register");
             edtConfirmPassword.setVisibility(View.VISIBLE);
-            txtSwitchMode.setText("Already have an account? Login");
+            txtSwitchMode.setText("Login");
         }
     }
 
@@ -91,8 +95,33 @@ public class LoginActivity extends AppCompatActivity {
         String password = edtPassword.getText().toString().trim();
         String confirmPassword = edtConfirmPassword.getText().toString().trim();
 
-        if (username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
-            Toast.makeText(this, "All fields are required", Toast.LENGTH_SHORT).show();
+        if (username.isEmpty()) {
+            edtUsername.setError("Required");
+            edtUsername.requestFocus();
+            return;
+        }
+
+        if (!USERNAME_PATTERN.matcher(username).matches()) {
+            edtUsername.setError("3-20 chars: letters, numbers or underscore only");
+            edtUsername.requestFocus();
+            return;
+        }
+
+        if (password.isEmpty()) {
+            edtPassword.setError("Required");
+            edtPassword.requestFocus();
+            return;
+        }
+
+        if (password.length() < PASSWORD_MIN_LENGTH) {
+            edtPassword.setError("At least 6 characters");
+            edtPassword.requestFocus();
+            return;
+        }
+
+        if (confirmPassword.isEmpty()) {
+            edtConfirmPassword.setError("Required");
+            edtConfirmPassword.requestFocus();
             return;
         }
 
@@ -103,7 +132,8 @@ public class LoginActivity extends AppCompatActivity {
 
         User existingUser = repository.getUserDao().getUserByUsername(username);
         if (existingUser != null) {
-            Toast.makeText(this, "Username already exists", Toast.LENGTH_SHORT).show();
+            edtUsername.setError("Username already taken");
+            edtUsername.requestFocus();
             return;
         }
 

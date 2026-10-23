@@ -19,6 +19,8 @@ public class activity_oil_edit extends AppCompatActivity {
     private EditText edtName, edtLyeKoh, edtLyeNaoh, edtIodine, edtIns;
     private EditText edtLauric, edtMyristic, edtPalmitic, edtStearic, edtRicinoleic, edtOleic, edtLinoleic, edtLinolenic;
 
+    private boolean invalidField = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -74,19 +76,18 @@ public class activity_oil_edit extends AppCompatActivity {
                 .setPositiveButton("Delete", (d, w) -> {
                     Oil oil = new Oil(
                             edtName.getText().toString().trim(),
-                            get(edtLyeKoh),
-                            get(edtLyeNaoh),
-                            get(edtIodine),
-                            get(edtIns),
-                            get(edtLauric),
-                            get(edtMyristic),
-                            get(edtPalmitic),
-                            get(edtStearic),
-                            get(edtRicinoleic),
-                            get(edtOleic),
-                            get(edtLinoleic),
-                            get(edtLinolenic)
-                    );
+                            get(edtLyeKoh,   "Lye KOH SAP",   0, 1),
+                            get(edtLyeNaoh,  "Lye NaOH SAP",  0, 1),
+                            get(edtIodine,   "Iodine Value",  0, 300),
+                            get(edtIns,      "INS Value",     0, 300),
+                            get(edtLauric,   "Lauric",        0, 100),
+                            get(edtMyristic, "Myristic",      0, 100),
+                            get(edtPalmitic, "Palmitic",      0, 100),
+                            get(edtStearic,  "Stearic",       0, 100),
+                            get(edtRicinoleic,"Ricinoleic",   0, 100),
+                            get(edtOleic,    "Oleic",         0, 100),
+                            get(edtLinoleic, "Linoleic",      0, 100),
+                            get(edtLinolenic,"Linolenic",     0, 100));
                     oil.setId(oilId);
                     repository.deleteOil(oil);
                     Toast.makeText(activity_oil_edit.this, "Deleted", Toast.LENGTH_SHORT).show();
@@ -100,44 +101,54 @@ public class activity_oil_edit extends AppCompatActivity {
         e.setText(String.valueOf(v));
     }
 
-    private double get(EditText e) {
+    private double get(EditText e, String label, double min, double max) {
         String s = e.getText().toString().trim();
         if (s.isEmpty()) return 0.0;
-        try {
-            return Double.parseDouble(s);
-        } catch (NumberFormatException ex) {
+        if (!s.matches("^\\d*\\.?\\d+$")) {
+            Toast.makeText(this, label + " must be a number", Toast.LENGTH_SHORT).show();
+            invalidField = true;
             return 0.0;
         }
+        double v = Double.parseDouble(s);
+        if (v < min || v > max) {
+            Toast.makeText(this, label + " must be between " + min + " and " + max, Toast.LENGTH_SHORT).show();
+            invalidField = true;
+            return 0.0;
+        }
+        return v;
     }
 
     private void save() {
+        invalidField = false;
         String name = edtName.getText().toString().trim();
         if (name.isEmpty()) {
-            Toast.makeText(this, "Name required", Toast.LENGTH_SHORT).show();
+            edtName.setError("Required");
+            edtName.requestFocus();
             return;
         }
         Oil oil = new Oil(
                 name,
-                get(edtLyeKoh),
-                get(edtLyeNaoh),
-                get(edtIodine),
-                get(edtIns),
-                get(edtLauric),
-                get(edtMyristic),
-                get(edtPalmitic),
-                get(edtStearic),
-                get(edtRicinoleic),
-                get(edtOleic),
-                get(edtLinoleic),
-                get(edtLinolenic)
-        );
+                get(edtLyeKoh,   "Lye KOH SAP",   0, 1),
+                get(edtLyeNaoh,  "Lye NaOH SAP",  0, 1),
+                get(edtIodine,   "Iodine Value",  0, 300),
+                get(edtIns,      "INS Value",     0, 300),
+                get(edtLauric,   "Lauric",        0, 100),
+                get(edtMyristic, "Myristic",      0, 100),
+                get(edtPalmitic, "Palmitic",      0, 100),
+                get(edtStearic,  "Stearic",       0, 100),
+                get(edtRicinoleic,"Ricinoleic",   0, 100),
+                get(edtOleic,    "Oleic",         0, 100),
+                get(edtLinoleic, "Linoleic",      0, 100),
+                get(edtLinolenic,"Linolenic",     0, 100));
+        if (invalidField) return;
+
         if (oilId != -1) {
             oil.setId(oilId);
             repository.updateOil(oil);
         } else {
             repository.insertOil(oil);
         }
-        Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity_oil_edit.this, "Saved", Toast.LENGTH_SHORT).show();
         finish();
     }
 }

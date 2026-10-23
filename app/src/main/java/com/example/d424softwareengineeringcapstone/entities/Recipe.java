@@ -3,7 +3,6 @@ package com.example.d424softwareengineeringcapstone.entities;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
-
 @Entity(tableName = "recipes")
 public class Recipe {
 
@@ -16,15 +15,18 @@ public class Recipe {
     private double superfatValue;
     private String oilTypes;
 
+    private Double waterPercentage;
+
     public Recipe() {
     }
 
-    public Recipe(String name, SapType sapType, double oilAmountTotal, double superfatValue, String oilTypes) {
+    public Recipe(String name, SapType sapType, double oilAmountTotal, double superfatValue, String oilTypes, Double waterPercentage) {
         this.name = name;
         this.sapType = sapType;
         this.oilAmountTotal = oilAmountTotal;
         this.superfatValue = superfatValue;
         this.oilTypes = oilTypes;
+        this.waterPercentage = waterPercentage;
     }
 
     public int getId() {
@@ -75,6 +77,14 @@ public class Recipe {
         this.oilTypes = oilTypes;
     }
 
+    public Double getWaterPercentage() {
+        return waterPercentage;
+    }
+
+    public void setWaterPercentage(Double waterPercentage) {
+        this.waterPercentage = waterPercentage;
+    }
+
     @Override
     public String toString() {
         return "Recipe{"
@@ -84,6 +94,7 @@ public class Recipe {
                 + ", oilAmountTotal=" + oilAmountTotal
                 + ", superfatValue=" + superfatValue
                 + ", oilTypes='" + oilTypes + '\''
+                + ", waterPercentage=" + waterPercentage
                 + '}';
     }
 }

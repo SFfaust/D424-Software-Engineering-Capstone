@@ -20,7 +20,7 @@ import com.example.d424softwareengineeringcapstone.dao.RecipeViewDao;
 import com.example.d424softwareengineeringcapstone.dao.UserDao;
 
 
-@Database(entities = {Oil.class, Recipe.class, RecipeOil.class, RecipeView.class, User.class}, version = 5, exportSchema = false)
+@Database(entities = {Oil.class, Recipe.class, RecipeOil.class, RecipeView.class, User.class}, version = 6, exportSchema = false)
 @TypeConverters(Converters.class)
 public abstract class AppDatabase extends RoomDatabase {
 

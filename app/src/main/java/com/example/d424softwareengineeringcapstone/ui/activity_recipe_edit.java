@@ -33,7 +33,7 @@ public class activity_recipe_edit extends AppCompatActivity {
     private Repository repository;
     private int recipeId = -1;
 
-    private EditText edtName, edtTotalOil, edtSuperfat;
+    private EditText edtName, edtTotalOil, edtSuperfat, edtWaterPct;
     private Spinner spnSapType;
     private LinearLayout containerOils;
     private TextView txtResults;
@@ -55,6 +55,8 @@ public class activity_recipe_edit extends AppCompatActivity {
         edtName = findViewById(R.id.edtName);
         edtTotalOil = findViewById(R.id.edtTotalOil);
         edtSuperfat = findViewById(R.id.edtSuperfat);
+        edtWaterPct = findViewById(R.id.edtWaterPct);
+
         spnSapType = findViewById(R.id.spnSapType);
         containerOils = findViewById(R.id.containerOils);
         txtResults = findViewById(R.id.txtResults);
@@ -73,6 +75,7 @@ public class activity_recipe_edit extends AppCompatActivity {
         if (recipeId != -1) {
             loadRecipe();
         } else {
+            edtWaterPct.setText("38");
             addOilRow(null, 0);
         }
 
@@ -89,8 +92,11 @@ public class activity_recipe_edit extends AppCompatActivity {
                     String name = edtName.getText().toString().trim();
                     repository.deleteRecipeViewByName(name);
                     repository.deleteRecipeOilsByRecipeId(recipeId);
-                    Recipe recipe = new Recipe(name, getSapType(), parseDouble(edtTotalOil.getText().toString()),
-                            parseDouble(edtSuperfat.getText().toString()), "");
+
+                    double totalOil = parseDoubleSafe(edtTotalOil.getText().toString(), "Total Oil", 0, 100000);
+                    double superfat = parseDoubleSafe(edtSuperfat.getText().toString(), "Superfat", 0, 50);
+
+                    Recipe recipe = new Recipe(name, getSapType(), totalOil, superfat, "", null);
                     recipe.setId(recipeId);
                     repository.deleteRecipe(recipe);
                     Toast.makeText(activity_recipe_edit.this, "Deleted", Toast.LENGTH_SHORT).show();
@@ -107,6 +113,12 @@ public class activity_recipe_edit extends AppCompatActivity {
         spnSapType.setSelection(recipe.getSapType() == SapType.KOH ? 1 : 0);
         edtTotalOil.setText(String.valueOf(recipe.getOilAmountTotal()));
         edtSuperfat.setText(String.valueOf(recipe.getSuperfatValue()));
+
+        if (recipe.getWaterPercentage() != null) {
+            edtWaterPct.setText(String.valueOf(recipe.getWaterPercentage()));
+        } else {
+            edtWaterPct.setText("38");
+        }
 
         List<RecipeOil> links = repository.getRecipeOilsByRecipeId(recipeId);
         for (RecipeOil link : links) {
@@ -162,13 +174,28 @@ public class activity_recipe_edit extends AppCompatActivity {
         containerOils.addView(row);
     }
 
-    private double parseDouble(String s) {
-        if (TextUtils.isEmpty(s)) return 0.0;
-        try {
-            return Double.parseDouble(s);
-        } catch (NumberFormatException e) {
+    private String parseDoubleError(String raw, String label, double min, double max) {
+        if (raw == null || raw.trim().isEmpty()) {
+            return label + " is required";
+        }
+        String s = raw.trim();
+        if (!s.matches("^\\d*\\.?\\d+$")) {
+            return label + " must be a number";
+        }
+        double v = Double.parseDouble(s);
+        if (v < min || v > max) {
+            return label + " must be between " + min + " and " + max;
+        }
+        return null;
+    }
+
+    private double parseDoubleSafe(String raw, String label, double min, double max) {
+        String err = parseDoubleError(raw, label, min, max);
+        if (err != null) {
+            Toast.makeText(this, err, Toast.LENGTH_LONG).show();
             return 0.0;
         }
+        return Double.parseDouble(raw.trim());
     }
 
     private SapType getSapType() {
@@ -186,9 +213,16 @@ public class activity_recipe_edit extends AppCompatActivity {
             int idx = sp.getSelectedItemPosition();
             if (idx < 0 || idx >= allOils.size()) continue;
             Oil oil = allOils.get(idx);
-            double pct = parseDouble(et.getText().toString());
-            if (pct <= 0) continue;
-            links.add(new RecipeOil(0, oil.getId(), pct));
+            String pctStr = et.getText().toString().trim();
+            if (pctStr.isEmpty()) continue;
+            try {
+                double pct = Double.parseDouble(pctStr);
+                if (pct <= 0) continue;
+                links.add(new RecipeOil(0, oil.getId(), pct));
+            } catch (NumberFormatException ignored) {
+                Toast.makeText(this, "Percent for " + oil.getName() + " must be a number", Toast.LENGTH_SHORT).show();
+                return null;
+            }
         }
         return links;
     }
@@ -200,12 +234,31 @@ public class activity_recipe_edit extends AppCompatActivity {
     }
 
     private void calculate() {
+        String errMsg = parseDoubleError(edtTotalOil.getText().toString(), "Total Oil", 0, 100000);
+        if (errMsg != null) {
+            Toast.makeText(this, errMsg, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        errMsg = parseDoubleError(edtSuperfat.getText().toString(), "Superfat", 0, 50);
+        if (errMsg != null) {
+            Toast.makeText(this, errMsg, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        errMsg = parseDoubleError(edtWaterPct.getText().toString(), "Water %", 0, 100);
+        if (errMsg != null) {
+            Toast.makeText(this, errMsg, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         String name = edtName.getText().toString().trim();
         if (name.isEmpty()) name = "Recipe";
-        double totalOil = parseDouble(edtTotalOil.getText().toString());
-        double superfat = parseDouble(edtSuperfat.getText().toString());
+        double totalOil = parseDoubleSafe(edtTotalOil.getText().toString(), "Total Oil", 0, 100000);
+        double superfat = parseDoubleSafe(edtSuperfat.getText().toString(), "Superfat", 0, 50);
+        double waterPct = parseDoubleSafe(edtWaterPct.getText().toString(), "Water %", 0, 100);
         SapType sapType = getSapType();
         List<RecipeOil> links = collectLinks();
+        if (links == null) return;
+
         if (links.isEmpty()) {
             Toast.makeText(this, "Add at least one oil", Toast.LENGTH_SHORT).show();
             return;
@@ -215,17 +268,18 @@ public class activity_recipe_edit extends AppCompatActivity {
             Toast.makeText(this, "Percentages must sum to 100 (currently " + sum + ")", Toast.LENGTH_SHORT).show();
             return;
         }
-        Recipe recipe = new Recipe(name, sapType, totalOil, superfat, "");
-        RecipeView view = repository.calculateRecipeView(recipe, links);
+
+        RecipeView view = repository.calculateRecipeView(new Recipe(name, sapType, totalOil, superfat, "", waterPct), links);
         lastView = view;
-        double water = totalOil * 0.38;
+
+        double water = totalOil * (waterPct / 100.0);
 
         StringBuilder sb = new StringBuilder();
         SapCalculator displayCalc = (sapType == SapType.KOH)
                 ? new KohCalculator(0) : new NaohCalculator(0);
         sb.append("Lye (").append(displayCalc.getLabel()).append("): ")
                 .append(String.format("%.2f g", view.getLye())).append("\n");
-        sb.append("Water (38%): ").append(String.format("%.2f g", water)).append("\n");
+        sb.append("Water (").append(String.format("%.1f%%)", waterPct)).append(": ").append(String.format("%.2f g", water)).append("\n");
         sb.append("Superfat: ").append(String.format("%.1f%%", superfat)).append("\n");
         sb.append("Total Oil: ").append(String.format("%.2f g", totalOil)).append("\n\n");
         sb.append("Oil Amounts:\n");
@@ -240,7 +294,7 @@ public class activity_recipe_edit extends AppCompatActivity {
             if (idx < 0 || idx >= allOils.size()) continue;
 
             Oil oil = allOils.get(idx);
-            double pct = parseDouble(et.getText().toString());
+            double pct = parseDoubleSafe(et.getText().toString(), "Percent", 0, 100);
             if (pct <= 0) continue;
 
             double oilAmount = totalOil * (pct / 100.0);
@@ -260,15 +314,35 @@ public class activity_recipe_edit extends AppCompatActivity {
     }
 
     private void save() {
-        String name = edtName.getText().toString().trim();
-        if (name.isEmpty()) {
-            Toast.makeText(this, "Name required", Toast.LENGTH_SHORT).show();
+        String errMsg = parseDoubleError(edtTotalOil.getText().toString(), "Total Oil", 0, 100000);
+        if (errMsg != null) {
+            Toast.makeText(this, errMsg, Toast.LENGTH_SHORT).show();
             return;
         }
-        double totalOil = parseDouble(edtTotalOil.getText().toString());
-        double superfat = parseDouble(edtSuperfat.getText().toString());
+        errMsg = parseDoubleError(edtSuperfat.getText().toString(), "Superfat", 0, 50);
+        if (errMsg != null) {
+            Toast.makeText(this, errMsg, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        errMsg = parseDoubleError(edtWaterPct.getText().toString(), "Water %", 0, 100);
+        if (errMsg != null) {
+            Toast.makeText(this, errMsg, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String name = edtName.getText().toString().trim();
+        if (name.isEmpty()) {
+            edtName.setError("Required");
+            edtName.requestFocus();
+            return;
+        }
+        double totalOil = parseDoubleSafe(edtTotalOil.getText().toString(), "Total Oil", 0, 100000);
+        double superfat = parseDoubleSafe(edtSuperfat.getText().toString(), "Superfat", 0, 50);
+        double waterPct = parseDoubleSafe(edtWaterPct.getText().toString(), "Water %", 0, 100);
         SapType sapType = getSapType();
         List<RecipeOil> links = collectLinks();
+        if (links == null) return;
+
         if (links.isEmpty()) {
             Toast.makeText(this, "Add at least one oil", Toast.LENGTH_SHORT).show();
             return;
@@ -280,7 +354,8 @@ public class activity_recipe_edit extends AppCompatActivity {
         }
         for (RecipeOil l : links) l.setRecipeId(recipeId == -1 ? 0 : recipeId);
 
-        Recipe recipe = new Recipe(name, sapType, totalOil, superfat, "");
+        Recipe recipe = new Recipe(name, sapType, totalOil, superfat, "", waterPct);
+
         if (recipeId == -1) {
             recipeId = (int) repository.insertRecipeWithOils(recipe, links);
             recipe.setId(recipeId);
@@ -295,7 +370,7 @@ public class activity_recipe_edit extends AppCompatActivity {
         RecipeView view = repository.calculateRecipeView(recipe, links);
         repository.insertRecipeView(view);
 
-        Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity_recipe_edit.this, "Saved", Toast.LENGTH_SHORT).show();
         finish();
     }
 }
