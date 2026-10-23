@@ -6,6 +6,7 @@ import com.example.d424softwareengineeringcapstone.dao.OilDao;
 import com.example.d424softwareengineeringcapstone.dao.RecipeDao;
 import com.example.d424softwareengineeringcapstone.dao.RecipeOilDao;
 import com.example.d424softwareengineeringcapstone.dao.RecipeViewDao;
+import com.example.d424softwareengineeringcapstone.dao.UserDao;
 import com.example.d424softwareengineeringcapstone.entities.Oil;
 import com.example.d424softwareengineeringcapstone.entities.Recipe;
 import com.example.d424softwareengineeringcapstone.entities.RecipeOil;
@@ -20,24 +21,26 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-
 public class Repository {
 
+    private final AppDatabase database;
     private final OilDao oilDao;
     private final RecipeDao recipeDao;
     private final RecipeOilDao recipeOilDao;
     private final RecipeViewDao recipeViewDao;
+    private final UserDao userDao;
 
     private static Repository INSTANCE;
 
     private final ExecutorService executor = Executors.newFixedThreadPool(4);
 
     private Repository(Application application) {
-        AppDatabase database = AppDatabase.getDatabase(application);
+        database = AppDatabase.getDatabase(application);
         oilDao = database.oilDao();
         recipeDao = database.recipeDao();
         recipeOilDao = database.recipeOilDao();
         recipeViewDao = database.recipeViewDao();
+        userDao = database.userDao();
         seedDefaultOils();
     }
 
@@ -64,7 +67,6 @@ public class Repository {
         return INSTANCE;
     }
 
-
     public long insertOil(Oil oil) {
         return oilDao.insert(oil);
     }
@@ -84,7 +86,6 @@ public class Repository {
     public int deleteOil(Oil oil) {
         return oilDao.delete(oil);
     }
-
 
     public long insertRecipeWithOils(Recipe recipe, List<RecipeOil> recipeOils) {
         long recipeId = recipeDao.insert(recipe);
@@ -123,7 +124,6 @@ public class Repository {
         return recipeOilDao.getRecipeOilsByRecipeId(recipeId);
     }
 
-
     public List<Oil> getOilsForRecipe(int recipeId) {
         List<RecipeOil> links = getRecipeOilsByRecipeId(recipeId);
         List<Oil> oils = new ArrayList<>();
@@ -135,7 +135,6 @@ public class Repository {
         }
         return oils;
     }
-
 
     public RecipeView calculateRecipeView(Recipe recipe, List<RecipeOil> recipeOils) {
         double weightedHardness = 0;
@@ -233,5 +232,9 @@ public class Repository {
 
     public int deleteRecipeViewByName(String name) {
         return recipeViewDao.deleteByRecipeName(name);
+    }
+
+    public UserDao getUserDao() {
+        return userDao;
     }
 }

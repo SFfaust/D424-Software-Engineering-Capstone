@@ -11,14 +11,16 @@ import com.example.d424softwareengineeringcapstone.entities.Oil;
 import com.example.d424softwareengineeringcapstone.entities.Recipe;
 import com.example.d424softwareengineeringcapstone.entities.RecipeOil;
 import com.example.d424softwareengineeringcapstone.entities.RecipeView;
+import com.example.d424softwareengineeringcapstone.entities.User;
 
 import com.example.d424softwareengineeringcapstone.dao.OilDao;
 import com.example.d424softwareengineeringcapstone.dao.RecipeDao;
 import com.example.d424softwareengineeringcapstone.dao.RecipeOilDao;
 import com.example.d424softwareengineeringcapstone.dao.RecipeViewDao;
+import com.example.d424softwareengineeringcapstone.dao.UserDao;
 
 
-@Database(entities = {Oil.class, Recipe.class, RecipeOil.class, RecipeView.class}, version = 4, exportSchema = false)
+@Database(entities = {Oil.class, Recipe.class, RecipeOil.class, RecipeView.class, User.class}, version = 5, exportSchema = false)
 @TypeConverters(Converters.class)
 public abstract class AppDatabase extends RoomDatabase {
 
@@ -49,4 +51,6 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract RecipeOilDao recipeOilDao();
 
     public abstract RecipeViewDao recipeViewDao();
+
+    public abstract UserDao userDao();
 }
