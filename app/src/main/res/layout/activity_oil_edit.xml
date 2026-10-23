@@ -18,28 +18,328 @@
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
-        <EditText android:id="@+id/edtName" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Name" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
 
-        <EditText android:id="@+id/edtLyeKoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lye KOH" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtLyeNaoh" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lye NaOH" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtIodine" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Iodine Value" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtIns" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="INS" android:inputType="numberDecimal" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Name"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
 
-        <EditText android:id="@+id/edtLauric" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Lauric %" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtMyristic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Myristic %" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtPalmitic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Palmitic %" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtStearic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Stearic %" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtRicinoleic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Ricinoleic %" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtOleic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Oleic %" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtLinoleic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Linoleic %" android:inputType="numberDecimal" />
-        <EditText android:id="@+id/edtLinolenic" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Linolenic %" android:inputType="numberDecimal" />
+            <EditText
+                android:id="@+id/edtName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="Oil Name" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
 
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lye KOH SAP"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
 
+            <EditText
+                android:id="@+id/edtLyeKoh"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0.000"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lye NaOH SAP"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtLyeNaoh"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0.000"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Iodine Value"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtIodine"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="INS Value"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtIns"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Fatty Acid Profile (%)"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lauric"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtLauric"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Myristic"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtMyristic"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Palmitic"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtPalmitic"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Stearic"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtStearic"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Ricinoleic"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtRicinoleic"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Oleic"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtOleic"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Linoleic"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtLinoleic"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Linolenic"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtLinolenic"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="16dp">
 
             <Button
                 android:id="@+id/btnDelete"

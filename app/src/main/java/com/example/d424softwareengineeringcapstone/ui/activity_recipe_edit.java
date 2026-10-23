@@ -216,17 +216,40 @@ public class activity_recipe_edit extends AppCompatActivity {
         RecipeView view = repository.calculateRecipeView(recipe, links);
         lastView = view;
         double water = totalOil * 0.38;
+
         StringBuilder sb = new StringBuilder();
         sb.append("Lye (").append(sapType).append("): ").append(String.format("%.2f g", view.getLye())).append("\n");
         sb.append("Water (38%): ").append(String.format("%.2f g", water)).append("\n");
-        sb.append("Total Oil: ").append(String.format("%.2f g", totalOil)).append("\n");
+        sb.append("Superfat: ").append(String.format("%.1f%%", superfat)).append("\n");
+        sb.append("Total Oil: ").append(String.format("%.2f g", totalOil)).append("\n\n");
+        sb.append("Oil Amounts:\n");
+        for (int i = 0; i < containerOils.getChildCount(); i++) {
+            View row = containerOils.getChildAt(i);
+            if (!(row instanceof LinearLayout)) continue;
+            LinearLayout r = (LinearLayout) row;
+            Spinner sp = (Spinner) r.getChildAt(0);
+            EditText et = (EditText) r.getChildAt(1);
+
+            int idx = sp.getSelectedItemPosition();
+            if (idx < 0 || idx >= allOils.size()) continue;
+
+            Oil oil = allOils.get(idx);
+            double pct = parseDouble(et.getText().toString());
+            if (pct <= 0) continue;
+
+            double oilAmount = totalOil * (pct / 100.0);
+            sb.append(String.format("  %s: %.2f g (%.1f%%)\n", oil.getName(), oilAmount, pct));
+        }
+
+        sb.append("\nQuality Metrics:\n");
         sb.append("Hardness: ").append(String.format("%.1f", view.getHardness())).append("\n");
         sb.append("Cleansing: ").append(String.format("%.1f", view.getCleansing())).append("\n");
+        sb.append("Conditioning: ").append(String.format("%.1f", view.getConditioning())).append("\n");
         sb.append("Bubbly Lather: ").append(String.format("%.1f", view.getBubblyLather())).append("\n");
         sb.append("Creamy Lather: ").append(String.format("%.1f", view.getCreamyLather())).append("\n");
-        sb.append("Conditioning: ").append(String.format("%.1f", view.getConditioning())).append("\n");
         sb.append("Iodine: ").append(String.format("%.1f", view.getIodine())).append("\n");
         sb.append("INS: ").append(String.format("%.1f", view.getIns())).append("\n");
+
         txtResults.setText(sb.toString());
     }
 

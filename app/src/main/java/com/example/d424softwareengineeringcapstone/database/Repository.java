@@ -135,16 +135,18 @@ public class Repository {
 
 
     public RecipeView calculateRecipeView(Recipe recipe, List<RecipeOil> recipeOils) {
-        double hardness = 0;
-        double cleansing = 0;
-        double bubblyLather = 0;
-        double creamyLather = 0;
-        double conditioning = 0;
-        double iodine = 0;
-        double ins = 0;
-        double lye = 0;
+        double weightedHardness = 0;
+        double weightedCleansing = 0;
+        double weightedBubblyLather = 0;
+        double weightedCreamyLather = 0;
+        double weightedConditioning = 0;
+        double weightedIodine = 0;
+        double weightedIns = 0;
+        double weightedLye = 0;
 
         StringBuilder oilTypesBuilder = new StringBuilder();
+
+        SapType sapType = recipe.getSapType();
 
         for (int i = 0; i < recipeOils.size(); i++) {
             RecipeOil link = recipeOils.get(i);
@@ -155,21 +157,16 @@ public class Repository {
 
             double pct = link.getPercentage() / 100.0;
 
-            hardness += (oil.getLauric() + oil.getMyristic() + oil.getPalmitic() + oil.getStearic()) * pct;
+            weightedHardness += (oil.getLauric() + oil.getMyristic() + oil.getPalmitic() + oil.getStearic()) * pct;
+            weightedCleansing += (oil.getLauric() + oil.getMyristic()) * pct;
+            weightedConditioning += (oil.getRicinoleic() + oil.getOleic() + oil.getLinoleic() + oil.getLinolenic()) * pct;
+            weightedBubblyLather += (oil.getLauric() + oil.getMyristic() + oil.getRicinoleic()) * pct;
+            weightedCreamyLather += (oil.getPalmitic() + oil.getStearic() + oil.getRicinoleic()) * pct;
+            weightedIodine += oil.getIodineValue() * pct;
+            weightedIns += oil.getIns() * pct;
 
-            cleansing += (oil.getLauric() + oil.getMyristic()) * pct;
-
-            bubblyLather += (oil.getLauric() + oil.getMyristic() + oil.getRicinoleic()) * pct;
-
-            creamyLather += (oil.getRicinoleic() + oil.getLauric() + oil.getMyristic()) * pct;
-
-            conditioning += (oil.getOleic() + oil.getLinoleic() + oil.getLinolenic()) * pct;
-
-            iodine += oil.getIodineValue() * pct;
-
-            ins += oil.getIns() * pct;
-
-            lye += (recipe.getSapType() == SapType.KOH ? oil.getLyeKoh() : oil.getLyeNaoh()) * pct;
+            double sap = (sapType == SapType.KOH ? oil.getLyeKoh() : oil.getLyeNaoh());
+            weightedLye += sap * pct;
 
             if (i > 0) {
                 oilTypesBuilder.append(", ");
@@ -178,7 +175,7 @@ public class Repository {
         }
 
         double superfatPct = recipe.getSuperfatValue() / 100.0;
-        lye = lye * (1.0 - superfatPct);
+        double totalLye = weightedLye * recipe.getOilAmountTotal() * (1.0 - superfatPct);
 
         return new RecipeView(
                 recipe.getName(),
@@ -186,14 +183,14 @@ public class Repository {
                 oilTypesBuilder.toString(),
                 recipe.getSapType(),
                 recipe.getSuperfatValue(),
-                hardness,
-                cleansing,
-                bubblyLather,
-                creamyLather,
-                conditioning,
-                iodine,
-                ins,
-                lye
+                weightedHardness,
+                weightedCleansing,
+                weightedBubblyLather,
+                weightedCreamyLather,
+                weightedConditioning,
+                weightedIodine,
+                weightedIns,
+                totalLye
         );
     }
 

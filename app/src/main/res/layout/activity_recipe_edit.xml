@@ -18,42 +18,107 @@
             android:textStyle="bold"
             android:layout_marginBottom="8dp" />
 
-        <EditText
-            android:id="@+id/edtName"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Recipe Name" />
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Recipe Name"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="Recipe Name" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Lye Type"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <Spinner
+                android:id="@+id/spnSapType"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Total Oil Amount"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtTotalOil"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Superfat %"
+                android:textStyle="bold"
+                android:gravity="end|center_vertical"
+                android:paddingEnd="8dp" />
+
+            <EditText
+                android:id="@+id/edtSuperfat"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:hint="0"
+                android:inputType="numberDecimal" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Lye Type" />
-
-        <Spinner
-            android:id="@+id/spnSapType"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
-
-        <EditText
-            android:id="@+id/edtTotalOil"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Total Oil Amount (g)"
-            android:inputType="numberDecimal" />
-
-        <EditText
-            android:id="@+id/edtSuperfat"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Superfat %"
-            android:inputType="numberDecimal" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Oils"
+            android:text="Oils (% of total)"
+            android:textSize="16sp"
             android:textStyle="bold"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp" />
 
         <LinearLayout
             android:id="@+id/containerOils"
@@ -65,25 +130,28 @@
             android:id="@+id/btnAddOil"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Add Oil Row" />
+            android:text="+ Add Oil Row" />
 
         <Button
             android:id="@+id/btnCalculate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Calculate" />
+            android:text="Calculate"
+            android:layout_marginTop="8dp" />
 
         <TextView
             android:id="@+id/txtResults"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="8dp"
-            android:text="Results will appear here." />
+            android:text="Results will appear here."
+            android:layout_marginTop="4dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:layout_marginTop="16dp">
 
             <Button
                 android:id="@+id/btnDelete"
