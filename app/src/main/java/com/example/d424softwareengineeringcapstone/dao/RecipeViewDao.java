@@ -27,4 +27,7 @@ public interface RecipeViewDao {
 
     @Delete
     int delete(RecipeView recipeView);
+
+    @Query("DELETE FROM recipe_views WHERE name = :name")
+    int deleteByRecipeName(String name);
 }

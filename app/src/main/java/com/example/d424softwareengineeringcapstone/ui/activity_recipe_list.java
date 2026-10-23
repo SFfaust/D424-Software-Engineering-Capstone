@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -40,21 +41,6 @@ public class activity_recipe_list extends AppCompatActivity {
             startActivity(intent);
         });
 
-        listView.setOnItemLongClickListener((parent, view, position, id) -> {
-            Recipe r = recipes.get(position);
-            new AlertDialog.Builder(this)
-                    .setTitle("Delete Recipe")
-                    .setMessage("Delete " + r.getName() + "?")
-                    .setPositiveButton("Delete", (d, w) -> {
-                        repository.deleteRecipeOilsByRecipeId(r.getId());
-                        repository.deleteRecipeViewsByName(r.getName());
-                        repository.deleteRecipe(r);
-                        loadRecipes();
-                    })
-                    .setNegativeButton("Cancel", null)
-                    .show();
-            return true;
-        });
 
         findViewById(R.id.btnAddRecipe).setOnClickListener(v ->
                 startActivity(new Intent(this, activity_recipe_edit.class)));

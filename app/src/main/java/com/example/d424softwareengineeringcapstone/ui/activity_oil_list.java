@@ -41,19 +41,6 @@ public class activity_oil_list extends AppCompatActivity {
             startActivity(intent);
         });
 
-        listView.setOnItemLongClickListener((parent, view, position, id) -> {
-            Oil oil = oils.get(position);
-            new AlertDialog.Builder(this)
-                    .setTitle("Delete Oil")
-                    .setMessage("Delete " + oil.getName() + "?")
-                    .setPositiveButton("Delete", (d, w) -> {
-                        repository.deleteOil(oil);
-                        loadOils();
-                    })
-                    .setNegativeButton("Cancel", null)
-                    .show();
-            return true;
-        });
 
         findViewById(R.id.btnAddOil).setOnClickListener(v ->
                 startActivity(new Intent(this, activity_oil_edit.class)));

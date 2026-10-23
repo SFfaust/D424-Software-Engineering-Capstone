@@ -11,6 +11,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.d424softwareengineeringcapstone.R;
@@ -71,6 +72,29 @@ public class activity_recipe_edit extends AppCompatActivity {
         } else {
             addOilRow(null, 0);
         }
+
+        if (recipeId != -1) {
+            findViewById(R.id.btnDelete).setOnClickListener(v -> showDeleteDialog());
+        }
+    }
+
+    private void showDeleteDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Recipe")
+                .setMessage("Delete " + edtName.getText().toString().trim() + " and all associated data? This cannot be undone.")
+                .setPositiveButton("Delete", (d, w) -> {
+                    String name = edtName.getText().toString().trim();
+                    repository.deleteRecipeViewByName(name);
+                    repository.deleteRecipeOilsByRecipeId(recipeId);
+                    Recipe recipe = new Recipe(name, getSapType(), parseDouble(edtTotalOil.getText().toString()),
+                            parseDouble(edtSuperfat.getText().toString()), "");
+                    recipe.setId(recipeId);
+                    repository.deleteRecipe(recipe);
+                    Toast.makeText(activity_recipe_edit.this, "Deleted", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void loadRecipe() {
@@ -96,7 +120,6 @@ public class activity_recipe_edit extends AppCompatActivity {
         }
         return -1;
     }
-
 
     private void addOilRow(Oil selected, double pct) {
         LinearLayout row = new LinearLayout(this);
@@ -135,6 +158,7 @@ public class activity_recipe_edit extends AppCompatActivity {
         row.addView(btnRemove);
         containerOils.addView(row);
     }
+
     private double parseDouble(String s) {
         if (TextUtils.isEmpty(s)) return 0.0;
         try {
@@ -245,5 +269,4 @@ public class activity_recipe_edit extends AppCompatActivity {
         Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
         finish();
     }
-
 }

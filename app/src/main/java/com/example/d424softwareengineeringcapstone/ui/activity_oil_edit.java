@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.d424softwareengineeringcapstone.R;
@@ -38,7 +39,6 @@ public class activity_oil_edit extends AppCompatActivity {
         edtLinoleic = findViewById(R.id.edtLinoleic);
         edtLinolenic = findViewById(R.id.edtLinolenic);
 
-
         oilId = getIntent().getIntExtra("oilId", -1);
         if (oilId != -1) {
             Oil oil = repository.getOilById(oilId);
@@ -56,12 +56,44 @@ public class activity_oil_edit extends AppCompatActivity {
                 set(edtOleic, oil.getOleic());
                 set(edtLinoleic, oil.getLinoleic());
                 set(edtLinolenic, oil.getLinolenic());
-
             }
         }
 
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
         findViewById(R.id.btnCancel).setOnClickListener(v -> finish());
+
+        if (oilId != -1) {
+            findViewById(R.id.btnDelete).setOnClickListener(v -> showDeleteDialog());
+        }
+    }
+
+    private void showDeleteDialog() {
+        new AlertDialog.Builder(this)
+                .setTitle("Delete Oil")
+                .setMessage("Delete " + edtName.getText().toString().trim() + "? This cannot be undone.")
+                .setPositiveButton("Delete", (d, w) -> {
+                    Oil oil = new Oil(
+                            edtName.getText().toString().trim(),
+                            get(edtLyeKoh),
+                            get(edtLyeNaoh),
+                            get(edtIodine),
+                            get(edtIns),
+                            get(edtLauric),
+                            get(edtMyristic),
+                            get(edtPalmitic),
+                            get(edtStearic),
+                            get(edtRicinoleic),
+                            get(edtOleic),
+                            get(edtLinoleic),
+                            get(edtLinolenic)
+                    );
+                    oil.setId(oilId);
+                    repository.deleteOil(oil);
+                    Toast.makeText(activity_oil_edit.this, "Deleted", Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void set(EditText e, double v) {
@@ -105,6 +137,7 @@ public class activity_oil_edit extends AppCompatActivity {
         } else {
             repository.insertOil(oil);
         }
+        Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
         finish();
     }
 }
