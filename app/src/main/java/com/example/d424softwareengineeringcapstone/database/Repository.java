@@ -11,6 +11,9 @@ import com.example.d424softwareengineeringcapstone.entities.Recipe;
 import com.example.d424softwareengineeringcapstone.entities.RecipeOil;
 import com.example.d424softwareengineeringcapstone.entities.RecipeView;
 import com.example.d424softwareengineeringcapstone.entities.SapType;
+import com.example.d424softwareengineeringcapstone.calculator.SapCalculator;
+import com.example.d424softwareengineeringcapstone.calculator.NaohCalculator;
+import com.example.d424softwareengineeringcapstone.calculator.KohCalculator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -165,8 +168,10 @@ public class Repository {
             weightedIodine += oil.getIodineValue() * pct;
             weightedIns += oil.getIns() * pct;
 
-            double sap = (sapType == SapType.KOH ? oil.getLyeKoh() : oil.getLyeNaoh());
-            weightedLye += sap * pct;
+            SapCalculator calc = (sapType == SapType.KOH)
+                    ? new KohCalculator(oil.getLyeKoh())
+                    : new NaohCalculator(oil.getLyeNaoh());
+            weightedLye += calc.calculateLye(1.0, 0.0) * pct;
 
             if (i > 0) {
                 oilTypesBuilder.append(", ");

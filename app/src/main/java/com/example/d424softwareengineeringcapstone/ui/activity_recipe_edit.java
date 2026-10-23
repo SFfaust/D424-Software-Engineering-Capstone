@@ -21,6 +21,9 @@ import com.example.d424softwareengineeringcapstone.entities.Recipe;
 import com.example.d424softwareengineeringcapstone.entities.RecipeOil;
 import com.example.d424softwareengineeringcapstone.entities.RecipeView;
 import com.example.d424softwareengineeringcapstone.entities.SapType;
+import com.example.d424softwareengineeringcapstone.calculator.SapCalculator;
+import com.example.d424softwareengineeringcapstone.calculator.NaohCalculator;
+import com.example.d424softwareengineeringcapstone.calculator.KohCalculator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -218,7 +221,10 @@ public class activity_recipe_edit extends AppCompatActivity {
         double water = totalOil * 0.38;
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Lye (").append(sapType).append("): ").append(String.format("%.2f g", view.getLye())).append("\n");
+        SapCalculator displayCalc = (sapType == SapType.KOH)
+                ? new KohCalculator(0) : new NaohCalculator(0);
+        sb.append("Lye (").append(displayCalc.getLabel()).append("): ")
+                .append(String.format("%.2f g", view.getLye())).append("\n");
         sb.append("Water (38%): ").append(String.format("%.2f g", water)).append("\n");
         sb.append("Superfat: ").append(String.format("%.1f%%", superfat)).append("\n");
         sb.append("Total Oil: ").append(String.format("%.2f g", totalOil)).append("\n\n");
