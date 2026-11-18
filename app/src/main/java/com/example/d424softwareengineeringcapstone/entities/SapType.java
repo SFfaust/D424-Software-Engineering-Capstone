@@ -3,5 +3,6 @@ package com.example.d424softwareengineeringcapstone.entities;
 
 public enum SapType {
     KOH,
-    NaOH
+    NaOH,
+    KOH_90
 }

@@ -15,6 +15,7 @@ import com.example.d424softwareengineeringcapstone.entities.SapType;
 import com.example.d424softwareengineeringcapstone.calculator.SapCalculator;
 import com.example.d424softwareengineeringcapstone.calculator.NaohCalculator;
 import com.example.d424softwareengineeringcapstone.calculator.KohCalculator;
+import com.example.d424softwareengineeringcapstone.calculator.Koh90Calculator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -167,9 +168,14 @@ public class Repository {
             weightedIodine += oil.getIodineValue() * pct;
             weightedIns += oil.getIns() * pct;
 
-            SapCalculator calc = (sapType == SapType.KOH)
-                    ? new KohCalculator(oil.getLyeKoh())
-                    : new NaohCalculator(oil.getLyeNaoh());
+            SapCalculator calc;
+            if (sapType == SapType.KOH) {
+                calc = new KohCalculator(oil.getLyeKoh());
+            } else if (sapType == SapType.KOH_90) {
+                calc = new Koh90Calculator(oil.getLyeKoh());
+            } else {
+                calc = new NaohCalculator(oil.getLyeNaoh());
+            }
             weightedLye += calc.calculateLye(1.0, 0.0) * pct;
 
             if (i > 0) {

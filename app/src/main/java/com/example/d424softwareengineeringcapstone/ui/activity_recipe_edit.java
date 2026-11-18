@@ -24,6 +24,7 @@ import com.example.d424softwareengineeringcapstone.entities.SapType;
 import com.example.d424softwareengineeringcapstone.calculator.SapCalculator;
 import com.example.d424softwareengineeringcapstone.calculator.NaohCalculator;
 import com.example.d424softwareengineeringcapstone.calculator.KohCalculator;
+import com.example.d424softwareengineeringcapstone.calculator.Koh90Calculator;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +63,7 @@ public class activity_recipe_edit extends AppCompatActivity {
         txtResults = findViewById(R.id.txtResults);
 
         ArrayAdapter<String> sapAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
-                new String[]{"NaOH", "KOH"});
+                new String[]{"NaOH", "KOH", "KOH 90%"});
         sapAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spnSapType.setAdapter(sapAdapter);
 
@@ -110,7 +111,10 @@ public class activity_recipe_edit extends AppCompatActivity {
         Recipe recipe = repository.getRecipeById(recipeId);
         if (recipe == null) return;
         edtName.setText(recipe.getName());
-        spnSapType.setSelection(recipe.getSapType() == SapType.KOH ? 1 : 0);
+        SapType recipeSapType = recipe.getSapType();
+        int sapSelection = (recipeSapType == SapType.KOH) ? 1
+                : (recipeSapType == SapType.KOH_90) ? 2 : 0;
+        spnSapType.setSelection(sapSelection);
         edtTotalOil.setText(String.valueOf(recipe.getOilAmountTotal()));
         edtSuperfat.setText(String.valueOf(recipe.getSuperfatValue()));
 
@@ -199,7 +203,13 @@ public class activity_recipe_edit extends AppCompatActivity {
     }
 
     private SapType getSapType() {
-        return spnSapType.getSelectedItemPosition() == 1 ? SapType.KOH : SapType.NaOH;
+        int pos = spnSapType.getSelectedItemPosition();
+        if (pos == 1) {
+            return SapType.KOH;
+        } else if (pos == 2) {
+            return SapType.KOH_90;
+        }
+        return SapType.NaOH;
     }
 
     private List<RecipeOil> collectLinks() {
@@ -275,8 +285,14 @@ public class activity_recipe_edit extends AppCompatActivity {
         double water = totalOil * (waterPct / 100.0);
 
         StringBuilder sb = new StringBuilder();
-        SapCalculator displayCalc = (sapType == SapType.KOH)
-                ? new KohCalculator(0) : new NaohCalculator(0);
+        SapCalculator displayCalc;
+        if (sapType == SapType.KOH) {
+            displayCalc = new KohCalculator(0);
+        } else if (sapType == SapType.KOH_90) {
+            displayCalc = new Koh90Calculator(0);
+        } else {
+            displayCalc = new NaohCalculator(0);
+        }
         sb.append("Lye (").append(displayCalc.getLabel()).append("): ")
                 .append(String.format("%.2f g", view.getLye())).append("\n");
         sb.append("Water (").append(String.format("%.1f%%)", waterPct)).append(": ").append(String.format("%.2f g", water)).append("\n");
