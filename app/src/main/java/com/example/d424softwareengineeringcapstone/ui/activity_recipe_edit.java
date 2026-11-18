@@ -21,13 +21,16 @@ import com.example.d424softwareengineeringcapstone.entities.Recipe;
 import com.example.d424softwareengineeringcapstone.entities.RecipeOil;
 import com.example.d424softwareengineeringcapstone.entities.RecipeView;
 import com.example.d424softwareengineeringcapstone.entities.SapType;
+import com.example.d424softwareengineeringcapstone.entities.WeightUnit;
 import com.example.d424softwareengineeringcapstone.calculator.SapCalculator;
 import com.example.d424softwareengineeringcapstone.calculator.NaohCalculator;
 import com.example.d424softwareengineeringcapstone.calculator.KohCalculator;
 import com.example.d424softwareengineeringcapstone.calculator.Koh90Calculator;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class activity_recipe_edit extends AppCompatActivity {
 
@@ -35,7 +38,7 @@ public class activity_recipe_edit extends AppCompatActivity {
     private int recipeId = -1;
 
     private EditText edtName, edtTotalOil, edtSuperfat, edtWaterPct;
-    private Spinner spnSapType;
+    private Spinner spnSapType, spnInputUnit;
     private LinearLayout containerOils;
     private TextView txtResults;
 
@@ -59,6 +62,7 @@ public class activity_recipe_edit extends AppCompatActivity {
         edtWaterPct = findViewById(R.id.edtWaterPct);
 
         spnSapType = findViewById(R.id.spnSapType);
+        spnInputUnit = findViewById(R.id.spnInputUnit);
         containerOils = findViewById(R.id.containerOils);
         txtResults = findViewById(R.id.txtResults);
 
@@ -66,6 +70,12 @@ public class activity_recipe_edit extends AppCompatActivity {
                 new String[]{"NaOH", "KOH", "KOH 90%"});
         sapAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spnSapType.setAdapter(sapAdapter);
+
+        ArrayAdapter<String> unitAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
+                new String[]{"Grams", "Ounces", "Pounds"});
+        unitAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spnInputUnit.setAdapter(unitAdapter);
+        spnInputUnit.setSelection(0);
 
         findViewById(R.id.btnAddOil).setOnClickListener(v -> addOilRow(null, 0));
         findViewById(R.id.btnCalculate).setOnClickListener(v -> calculate());
@@ -115,6 +125,7 @@ public class activity_recipe_edit extends AppCompatActivity {
         int sapSelection = (recipeSapType == SapType.KOH) ? 1
                 : (recipeSapType == SapType.KOH_90) ? 2 : 0;
         spnSapType.setSelection(sapSelection);
+        spnInputUnit.setSelection(0);
         edtTotalOil.setText(String.valueOf(recipe.getOilAmountTotal()));
         edtSuperfat.setText(String.valueOf(recipe.getSuperfatValue()));
 
@@ -212,6 +223,17 @@ public class activity_recipe_edit extends AppCompatActivity {
         return SapType.NaOH;
     }
 
+    private WeightUnit getInputUnit() {
+        return WeightUnit.values()[spnInputUnit.getSelectedItemPosition()];
+    }
+
+    private String formatWeight(double grams) {
+        double oz = WeightUnit.fromGrams(grams, WeightUnit.OUNCES);
+        double lb = WeightUnit.fromGrams(grams, WeightUnit.POUNDS);
+        return String.format(Locale.getDefault(), "%.2f g | %.2f oz | %.2f lb",
+                grams, oz, lb);
+    }
+
     private List<RecipeOil> collectLinks() {
         List<RecipeOil> links = new ArrayList<>();
         for (int i = 0; i < containerOils.getChildCount(); i++) {
@@ -266,6 +288,8 @@ public class activity_recipe_edit extends AppCompatActivity {
         double superfat = parseDoubleSafe(edtSuperfat.getText().toString(), "Superfat", 0, 50);
         double waterPct = parseDoubleSafe(edtWaterPct.getText().toString(), "Water %", 0, 100);
         SapType sapType = getSapType();
+        WeightUnit inputUnit = getInputUnit();
+        double totalOilGrams = WeightUnit.toGrams(totalOil, inputUnit);
         List<RecipeOil> links = collectLinks();
         if (links == null) return;
 
@@ -279,10 +303,10 @@ public class activity_recipe_edit extends AppCompatActivity {
             return;
         }
 
-        RecipeView view = repository.calculateRecipeView(new Recipe(name, sapType, totalOil, superfat, "", waterPct), links);
+        RecipeView view = repository.calculateRecipeView(new Recipe(name, sapType, totalOilGrams, superfat, "", waterPct), links);
         lastView = view;
 
-        double water = totalOil * (waterPct / 100.0);
+        double water = totalOilGrams * (waterPct / 100.0);
 
         StringBuilder sb = new StringBuilder();
         SapCalculator displayCalc;
@@ -293,11 +317,13 @@ public class activity_recipe_edit extends AppCompatActivity {
         } else {
             displayCalc = new NaohCalculator(0);
         }
-        sb.append("Lye (").append(displayCalc.getLabel()).append("): ")
-                .append(String.format("%.2f g", view.getLye())).append("\n");
-        sb.append("Water (").append(String.format("%.1f%%)", waterPct)).append(": ").append(String.format("%.2f g", water)).append("\n");
+        String lyeLabel = displayCalc.getLabel();
+        sb.append("Lye (").append(lyeLabel).append("): ")
+                .append(formatWeight(view.getLye())).append("\n");
+        sb.append("Water (").append(String.format("%.1f%%)", waterPct)).append(": ")
+                .append(formatWeight(water)).append("\n");
         sb.append("Superfat: ").append(String.format("%.1f%%", superfat)).append("\n");
-        sb.append("Total Oil: ").append(String.format("%.2f g", totalOil)).append("\n\n");
+        sb.append("Total Oil: ").append(formatWeight(totalOilGrams)).append("\n\n");
         sb.append("Oil Amounts:\n");
         for (int i = 0; i < containerOils.getChildCount(); i++) {
             View row = containerOils.getChildAt(i);
@@ -313,8 +339,8 @@ public class activity_recipe_edit extends AppCompatActivity {
             double pct = parseDoubleSafe(et.getText().toString(), "Percent", 0, 100);
             if (pct <= 0) continue;
 
-            double oilAmount = totalOil * (pct / 100.0);
-            sb.append(String.format("  %s: %.2f g (%.1f%%)\n", oil.getName(), oilAmount, pct));
+            double oilAmount = totalOilGrams * (pct / 100.0);
+            sb.append(String.format("  %s: %s (%.1f%%)\n", oil.getName(), formatWeight(oilAmount), pct));
         }
 
         sb.append("\nQuality Metrics:\n");
@@ -356,6 +382,8 @@ public class activity_recipe_edit extends AppCompatActivity {
         double superfat = parseDoubleSafe(edtSuperfat.getText().toString(), "Superfat", 0, 50);
         double waterPct = parseDoubleSafe(edtWaterPct.getText().toString(), "Water %", 0, 100);
         SapType sapType = getSapType();
+        WeightUnit inputUnit = getInputUnit();
+        double totalOilGrams = WeightUnit.toGrams(totalOil, inputUnit);
         List<RecipeOil> links = collectLinks();
         if (links == null) return;
 
@@ -370,7 +398,7 @@ public class activity_recipe_edit extends AppCompatActivity {
         }
         for (RecipeOil l : links) l.setRecipeId(recipeId == -1 ? 0 : recipeId);
 
-        Recipe recipe = new Recipe(name, sapType, totalOil, superfat, "", waterPct);
+        Recipe recipe = new Recipe(name, sapType, totalOilGrams, superfat, "", waterPct);
 
         if (recipeId == -1) {
             recipeId = (int) repository.insertRecipeWithOils(recipe, links);

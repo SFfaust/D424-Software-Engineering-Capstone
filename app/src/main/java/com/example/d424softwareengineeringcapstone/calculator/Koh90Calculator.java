@@ -8,7 +8,8 @@ public class Koh90Calculator extends KohCalculator {
 
     @Override
     public double calculateLye(double oilAmount, double superfatPct) {
-        return super.calculateLye(oilAmount, superfatPct) / 0.9;
+        double kohLye = super.calculateLye(oilAmount, superfatPct);
+        return kohLye / 0.9;
     }
 
     @Override

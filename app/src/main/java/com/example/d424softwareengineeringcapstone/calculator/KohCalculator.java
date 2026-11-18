@@ -8,7 +8,10 @@ public class KohCalculator extends SapCalculator {
 
     @Override
     public double calculateLye(double oilAmount, double superfatPct) {
-        return sapValue * oilAmount * (1.0 - superfatPct / 100.0);
+        double sap = sapValue;
+        double oil = oilAmount;
+        double sf = superfatPct;
+        return sap * oil * (1.0 - sf / 100.0);
     }
 
     @Override
