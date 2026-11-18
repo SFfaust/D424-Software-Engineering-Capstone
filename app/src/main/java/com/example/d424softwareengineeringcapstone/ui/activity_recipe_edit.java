@@ -344,13 +344,13 @@ public class activity_recipe_edit extends AppCompatActivity {
         }
 
         sb.append("\nQuality Metrics:\n");
-        sb.append("Hardness: ").append(String.format("%.1f", view.getHardness())).append("\n");
-        sb.append("Cleansing: ").append(String.format("%.1f", view.getCleansing())).append("\n");
-        sb.append("Conditioning: ").append(String.format("%.1f", view.getConditioning())).append("\n");
-        sb.append("Bubbly Lather: ").append(String.format("%.1f", view.getBubblyLather())).append("\n");
-        sb.append("Creamy Lather: ").append(String.format("%.1f", view.getCreamyLather())).append("\n");
-        sb.append("Iodine: ").append(String.format("%.1f", view.getIodine())).append("\n");
-        sb.append("INS: ").append(String.format("%.1f", view.getIns())).append("\n");
+        sb.append("Hardness (Recommended Range: 29 - 54): ").append(String.format("%.1f", view.getHardness())).append("\n");
+        sb.append("Cleansing (Recommended Range: 12 - 22): ").append(String.format("%.1f", view.getCleansing())).append("\n");
+        sb.append("Conditioning (Recommended Range: 44 - 69): ").append(String.format("%.1f", view.getConditioning())).append("\n");
+        sb.append("Bubbly Lather (Recommended Range: 14 - 46): ").append(String.format("%.1f", view.getBubblyLather())).append("\n");
+        sb.append("Creamy Lather (Recommended Range: 16 - 48): ").append(String.format("%.1f", view.getCreamyLather())).append("\n");
+        sb.append("Iodine (Recommended Range: 41 - 70): ").append(String.format("%.1f", view.getIodine())).append("\n");
+        sb.append("INS (Recommended Range: 136 - 165): ").append(String.format("%.1f", view.getIns())).append("\n");
 
         txtResults.setText(sb.toString());
     }
