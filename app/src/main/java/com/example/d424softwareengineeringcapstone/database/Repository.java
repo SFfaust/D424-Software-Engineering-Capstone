@@ -6,7 +6,6 @@ import com.example.d424softwareengineeringcapstone.dao.OilDao;
 import com.example.d424softwareengineeringcapstone.dao.RecipeDao;
 import com.example.d424softwareengineeringcapstone.dao.RecipeOilDao;
 import com.example.d424softwareengineeringcapstone.dao.RecipeViewDao;
-import com.example.d424softwareengineeringcapstone.dao.UserDao;
 import com.example.d424softwareengineeringcapstone.entities.Oil;
 import com.example.d424softwareengineeringcapstone.entities.Recipe;
 import com.example.d424softwareengineeringcapstone.entities.RecipeOil;
@@ -29,7 +28,6 @@ public class Repository {
     private final RecipeDao recipeDao;
     private final RecipeOilDao recipeOilDao;
     private final RecipeViewDao recipeViewDao;
-    private final UserDao userDao;
 
     private static Repository INSTANCE;
 
@@ -41,7 +39,6 @@ public class Repository {
         recipeDao = database.recipeDao();
         recipeOilDao = database.recipeOilDao();
         recipeViewDao = database.recipeViewDao();
-        userDao = database.userDao();
         seedDefaultOils();
     }
 
@@ -238,9 +235,5 @@ public class Repository {
 
     public int deleteRecipeViewByName(String name) {
         return recipeViewDao.deleteByRecipeName(name);
-    }
-
-    public UserDao getUserDao() {
-        return userDao;
     }
 }
